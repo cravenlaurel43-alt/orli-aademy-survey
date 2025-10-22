@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orli International Academy - Anonymous Feedback</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Firebase (v10 modular SDK) -->
+  <script type="module">
+    // Import Firebase SDKs
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // ? Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDZVsMlw_3flZ0Ow_e_U1TxwyK0cRvtoOk",
+      authDomain: "survey2-7ff39.firebaseapp.com",
+      databaseURL: "https://survey2-7ff39-default-rtdb.firebaseio.com/",
+      projectId: "survey2-7ff39",
+      storageBucket: "survey2-7ff39.firebasestorage.app",
+      messagingSenderId: "1045146807945",
+      appId: "1:1045146807945:web:3f2523ec12076b798b2058"
+    };
+
+    // ? Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // ? Wait for DOM
+    window.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('surveyForm');
+      const modal = document.getElementById('modal');
+      const closeModal = document.getElementById('closeModal');
+
+      // ? Handle form submit
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const data = {
+          quality: form.quality.value,
+          engagement: form.engagement.value,
+          teacher: form.teacher.value,
+          tech: form.tech.value,
+          support: form.support.value,
+          like: form.like.value.trim(),
+          improve: form.improve.value.trim(),
+          recommend: form.recommend.value,
+          timestamp: new Date().toISOString()
+        };
+
+        try {
+          const feedbackRef = ref(db, 'orli_feedback');
+          const newFeedbackRef = push(feedbackRef);
+          await set(newFeedbackRef, data);
+
+          form.reset();
+          modal.classList.remove('hidden');
+          document.body.classList.add('modal-active');
+        } catch (error) {
+          alert('Error submitting feedback. Please try again.');
+          console.error(error);
+        }
+      });
+
+      // ? Close Modal
+      closeModal.addEventListener('click', () => {
+        modal.classList.add('hidden');
+        document.body.classList.remove('modal-active');
+      });
+    });
+  </script>
+
+  <style>
+    .modal { transition: opacity 0.25s ease; }
+    .modal-active { overflow: hidden; }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 to-gray-100 min-h-screen flex items-center justify-center p-4">
+  <div class="bg-white shadow-2xl rounded-2xl p-8 w-full max-w-2xl border border-gray-200">
+    <h1 class="text-3xl font-extrabold mb-2 text-center text-blue-700">Orli International Academy</h1>
+    <p class="text-gray-600 text-center mb-6">
+      <strong>Anonymous Parent Feedback Survey</strong><br>
+      Mid-Term Online Classes
+    </p>
+    
+    <form id="surveyForm" class="space-y-5">
+      <div>
+        <label class="block mb-1 font-semibold">Overall quality of online mid-term classes</label>
+        <select id="quality" name="quality" required class="w-full border border-gray-300 rounded-lg p-2">
+          <option value="">Select</option>
+          <option>Excellent</option><option>Good</option><option>Fair</option><option>Poor</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block mb-1 font-semibold">Satisfaction with your child’s engagement</label>
+        <select id="engagement" name="engagement" required class="w-full border border-gray-300 rounded-lg p-2">
+          <option value="">Select</option>
+          <option>Very satisfied</option><option>Satisfied</option><option>Neutral</option>
+          <option>Dissatisfied</option><option>Very dissatisfied</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block mb-1 font-semibold">Teacher clarity & responsiveness</label>
+        <select id="teacher" name="teacher" required class="w-full border border-gray-300 rounded-lg p-2">
+          <option value="">Select</option>
+          <option>Always</option><option>Often</option><option>Sometimes</option><option>Rarely</option><option>Never</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block mb-1 font-semibold">Technical quality (audio, video, platform stability)</label>
+        <select id="tech" name="tech" required class="w-full border border-gray-300 rounded-lg p-2">
+          <option value="">Select</option>
+          <option>Excellent</option><option>Good</option><option>Fair</option><option>Poor</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block mb-1 font-semibold">Academic support received</label>
+        <select id="support" name="support" required class="w-full border border-gray-300 rounded-lg p-2">
+          <option value="">Select</option>
+          <option>Yes</option><option>No</option><option>Not sure</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block mb-1 font-semibold">What did you like most about the online classes?</label>
+        <textarea id="like" name="like" class="w-full border border-gray-300 rounded-lg p-2" placeholder="Optional"></textarea>
+      </div>
+
+      <div>
+        <label class="block mb-1 font-semibold">What areas need improvement?</label>
+        <textarea id="improve" name="improve" class="w-full border border-gray-300 rounded-lg p-2" placeholder="Optional"></textarea>
+      </div>
+
+      <div>
+        <label class="block mb-1 font-semibold">Would you recommend Orli’s online program?</label>
+        <select id="recommend" name="recommend" required class="w-full border border-gray-300 rounded-lg p-2">
+          <option value="">Select</option>
+          <option>Yes</option><option>Maybe</option><option>No</option>
+        </select>
+      </div>
+
+      <button type="submit" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition-all w-full font-semibold">
+        Submit Feedback
+      </button>
+    </form>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="modal" class="fixed inset-0 bg-gray-900 bg-opacity-60 hidden flex items-center justify-center modal">
+    <div class="bg-white rounded-xl p-6 text-center shadow-xl w-80">
+      <h2 class="text-lg font-bold text-blue-600 mb-2">Thank you for your feedback!</h2>
+      <p class="text-gray-600 text-sm mb-4">
+        Your anonymous response has been successfully recorded.<br>We appreciate your time and insights.
+      </p>
+      <button id="closeModal" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+        Close
+      </button>
+    </div>
+  </div>
+</body>
+</html>
